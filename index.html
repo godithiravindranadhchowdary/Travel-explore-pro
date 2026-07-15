@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Explorer PRO - Premium Travel Experience</title>
+
+    <!-- CDNs -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --text-color: #ffffff;
+            --accent-color: #06b6d4;
+            --accent-glow: rgba(6, 182, 212, 0.4);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --navbar-bg: rgba(11, 15, 25, 0.8);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --primary-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+        }
+
+        .light-mode {
+            --bg-color: #f8fafc;
+            --text-color: #1e293b;
+            --accent-color: #0284c7;
+            --accent-glow: rgba(2, 132, 199, 0.2);
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --glass-border: rgba(0, 0, 0, 0.05);
+            --navbar-bg: rgba(248, 250, 252, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            overflow-x: hidden;
+        }
+
+        /* --- PRELOADER --- */
+        #preloader {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #0b0f19;
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid rgba(255,255,255,0.1);
+            border-top: 5px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- THREE.JS BACKGROUND --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        /* --- NAVBAR --- */
+        nav {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            padding: 20px 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--navbar-bg);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+        .logo {
+            font-size: 1.5rem; font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a {
+            color: var(--text-color); text-decoration: none;
+            font-weight: 500; font-size: 0.95rem;
+            transition: var(--transition);
+            position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0;
+            width: 0; height: 2px; background: var(--accent-color);
+            transition: var(--transition);
+        }
+        .nav-links a:hover { color: var(--accent-color); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .nav-actions { display: flex; gap: 20px; align-items: center; }
+        .theme-toggle, .fav-nav {
+            background: none; border: none; font-size: 1.2rem;
+            color: var(--text-color); cursor: pointer;
+            transition: var(--transition);
+        }
+        .theme-toggle:hover, .fav-nav:hover { color: var(--accent-color); }
+
+        .btn-login {
+            background: var(--primary-gradient); color: white;
+            padding: 8px 24px; border: none; border-radius: 30px;
+            font-weight: 600; cursor: pointer; transition: var(--transition);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-glow); }
+
+        /* --- HERO SECTION --- */
+        #hero {
+            height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; padding: 0 20px;
+            position: relative;
+        }
+        #hero h1 {
+            font-size: 4rem; font-weight: 700; margin-bottom: 10px;
+            letter-spacing: -1px; animation: fadeInUp 1s ease;
+        }
+        #hero .subtitle {
+            font-size: 1.2rem; color: #a1a1aa; max-width: 600px;
+            margin-bottom: 30px; min-height: 1.5rem;
+        }
+        .typing-text { border-right: 2px solid var(--accent-color); animation: blink 0.7s infinite; }
+        @keyframes blink { 50% { border-color: transparent; } }
+
+        .search-container {
+            width: 100%; max-width: 650px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            padding: 8px; border-radius: 50px;
+            display: flex; align-items: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease 0.3s forwards; opacity: 0;
+        }
+        .search-container input {
+            flex: 1; background: transparent; border: none;
+            padding: 12px 20px; color: var(--text-color); font-size: 1rem;
+            outline: none;
+        }
+        .search-container input::placeholder { color: #a1a1aa; }
+        .search-btn {
+            background: var(--primary-gradient); color: white;
+            border: none; padding: 12px 30px; border-radius: 40px;
+            font-weight: 600; cursor: pointer; transition: var(--transition);
+        }
+        .search-btn:hover { transform: scale(1.05); }
+
+        /* Scroll Animation */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- TRENDING SLIDER --- */
+        section { padding: 80px 50px; }
+        .section-title {
+            font-size: 2.2rem; font-weight: 700; margin-bottom: 40px;
+            position: relative; padding-left: 20px;
+        }
+        .section-title::before {
+            content: ''; position: absolute; left: 0; top: 50%;
+            transform: translateY(-50%); width: 6px; height: 100%;
+            background: var(--primary-gradient); border-radius: 3px;
+        }
+
+        .slider-wrapper {
+            position: relative; overflow: hidden;
+            width: 100%; padding: 20px 0;
+        }
+        .slider-track {
+            display: flex; gap: 25px;
+            transition: transform 0.5s ease;
+        }
+        .slider-item {
+            min-width: 320px; height: 400px;
+            border-radius: 20px; overflow: hidden;
+            position: relative; cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: var(--transition);
+        }
+        .slider-item:hover { transform: translateY(-10px) scale(1.02); }
+        .slider-item img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+        .slider-item:hover img { transform: scale(1.1); }
+        
+        .card-overlay {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            padding: 25px; background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white; display: flex; flex-direction: column; justify-content: flex-end;
+        }
+        .card-overlay h3 { font-size: 1.4rem; margin-bottom: 5px; }
+        .card-rating { font-size: 0.85rem; color: #fbbf24; margin-bottom: 8px; }
+        .card-desc { font-size: 0.85rem; opacity: 0.8; }
+
+        .slider-controls {
+            display: flex; gap: 15px; margin-top: 20px;justify-content: flex-end;
+        }
+        .ctrl-btn {
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            width: 45px; height: 45px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: var(--text-color); cursor: pointer; transition: var(--transition);
+        }
+        .ctrl-btn:hover { background: var(--accent-color); color: white; }
+
+        /* --- STATES GRID --- */
+        .states-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .state-card {
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            border-radius: 20px; padding: 20px; position: relative;
+            cursor: pointer; transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+        .state-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+        .state-card .place-count {
+            position: absolute; top: 15px; right: 20px;
+            font-weight: 600; font-size: 0.8rem; color: var(--accent-color);
+        }
+        .state-card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+        .state-card .state-img-holder {
+            width: 100%; height: 160px; border-radius: 12px;
+            overflow: hidden; margin-bottom: 15px;
+        }
+        .state-card img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition);}
+        .state-card:hover img { transform: scale(1.05); }
+
+        /* --- TOP PLACES --- */
+        .places-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+        .place-card {
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            border-radius: 20px; overflow: hidden;
+            transition: var(--transition);
+        }
+        .place-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .place-img {
+            width: 100%; height: 200px; position: relative; overflow: hidden;
+        }
+        .place-img img { width: 100%; height: 100%; object-fit: cover; transition: var(--transition); }
+        .place-card:hover .place-img img { transform: scale(1.1); }
+        .place-fav {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.4); border: none;
+            width: 35px; height: 35px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            color: white; cursor: pointer; transition: var(--transition);
+            backdrop-filter: blur(4px);
+        }
+        .place-fav:hover { color: #f43f5e; transform: scale(1.1); }
+        .fav-active { color: #f43f5e !important; }
+
+        .place-content { padding: 20px; }
+        .place-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .place-header h4 { font-size: 1.2rem; }
+        .place-loc { font-size: 0.8rem; color: var(--accent-color); margin-bottom: 10px; }
+        .place-rating { color: #fbbf24; font-size: 0.9rem; margin-bottom: 15px; }
+
+        .btn-view {
+            width: 100%; padding: 12px; border: 1px solid var(--glass-border);
+            background: transparent; border-radius: 12px; color: var(--text-color);
+            font-weight: 500; cursor: pointer; transition: var(--transition);
+        }
+        .place-card:hover .btn-view { background: var(--accent-color); color: white; border-color: var(--accent-color); }
+
+        /* --- MODAL --- */
+        #modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center;
+            z-index: 2000; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            background: var(--bg-color); border: 1px solid var(--glass-border);
+            width: 90%; max-width: 800px; max-height: 85vh;
+            border-radius: 20px; overflow-y: auto; padding: 25px;
+            position: relative; transform: scale(0.9); transition: transform 0.3s ease;
+        }
+        .close-btn {
+            position: absolute; top: 20px; right: 25px;
+            font-size: 1.5rem; background: none; border: none;
+            color: var(--text-color); cursor: pointer;
+        }
+        .modal-img { width: 100%; height: auto; max-height: 250px; border-radius: 15px; overflow: hidden; margin: 20px 0; text-align: center; background: #0c1424; }
+        .modal-img img { width: auto; max-width: 100%; height: auto; max-height: 250px; object-fit: contain; }
+
+        /* --- SEARCH DROPDOWN --- */
+        .search-dropdown {
+            position: absolute; top: 100%; left: 0; width: 100%; 
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
+            margin-top: 10px; z-index: 1000; max-height: 250px; overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: left;
+        }
+        .search-dropdown-item {
+            padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center;
+        }
+        .search-dropdown-item:last-child { border-bottom: none; }
+        .search-dropdown-item:hover { background: rgba(255,255,255,0.08); }
+        .search-dropdown-item .item-type { font-size: 0.75rem; color: #06b6d4; font-weight: 600; }
+
+        /* --- CATEGORY FILTERS --- */
+        .category-filters { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+        .cat-btn { background: var(--card-bg); border: 1px solid var(--glass-border); padding: 8px 18px; border-radius: 20px; color: var(--text-color); cursor: pointer; font-size: 0.9rem; transition: 0.2s; }
+        .cat-btn:hover, .cat-btn.active { background: var(--primary-gradient); color: white; border-color: transparent; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4); }
+        
+        .budget-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px; margin-top: 20px;
+        }
+        .budget-card {
+            background: var(--card-bg); border: 1px solid var(--glass-border);
+            padding: 15px; border-radius: 12px; text-align: center;
+        }
+
+        /* --- HERO FLOATING BADGES --- */
+        .floating-badge {
+            position: absolute; background: rgba(255, 255, 255, 0.08); 
+            border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
+            padding: 10px 18px; border-radius: 20px; font-size: 0.85rem;
+            color: white; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            animation: float 4s ease-in-out infinite; z-index: 10;
+        }
+        .badge-1 { top: 20%; left: 12%; animation-delay: 0s; }
+        .badge-2 { top: 60%; right: 12%; animation-delay: 1s; }
+        .badge-3 { top: 30%; right: 20%; animation-delay: 2s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* --- SEARCH TAGS --- */
+        .popular-tags { display: flex; gap: 10px; margin-top: 15px; font-size: 0.85rem; align-items: center; z-index: 10; }
+        .popular-tags span { opacity: 0.6; }
+        .popular-tags button { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.05); padding: 5px 12px; border-radius: 12px; color: white; cursor: pointer; font-size: 0.85rem; transition: 0.2s; }
+        .popular-tags button:hover { background: var(--primary-gradient); border-color: transparent; }
+
+        /* --- HERO STATS --- */
+        .hero-stats { display: flex; gap: 40px; margin-top: 40px; z-index: 10; }
+        .stat-item { text-align: center; }
+        .stat-item h3 { font-size: 1.8rem; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 700; margin-bottom: 4px; }
+        .stat-item p { font-size: 0.85rem; opacity: 0.6; }
+
+        /* --- SCROLL-TO-TOP --- */
+        #scroll-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 45px; height: 45px; border-radius: 50%;
+            background: var(--primary-gradient); color: white;
+            border: none; cursor: pointer; display: none;
+            justify-content: center; align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 1000;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background: var(--navbar-bg); padding: 40px 50px;
+            border-top: 1px solid var(--glass-border);
+            text-align: center;
+        }
+        .footer-socials { display: flex; justify-content: center; gap: 20px; margin-bottom: 20px; }
+        .footer-socials a { color: var(--text-color); font-size: 1.2rem; transition: var(--transition); }
+        .footer-socials a:hover { color: var(--accent-color); }
+
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; }
+            .nav-links { display: none; }
+            #hero h1 { font-size: 2.5rem; }
+            section { padding: 50px 20px; }
+        }
+
+        /* --- LOGIN MODAL --- */
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 15, 26, 0.85); backdrop-filter: blur(8px); z-index: 3000; display: none; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s; }
+        .login-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); backdrop-filter: blur(16px); padding: 35px; border-radius: 20px; width: 380px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative; transform: scale(0.9); transition: 0.3s; }
+        .close-login { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; background: none; border: none; color: white; cursor: pointer; opacity: 0.7; }
+        .login-card h2 { margin-bottom: 8px; font-weight: 700; background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .login-card p { font-size: 0.9rem; opacity: 0.6; margin-bottom: 25px; }
+        .login-field { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.05); margin-bottom: 15px; border-radius: 12px; display: flex; align-items: center; padding: 12px 15px; gap: 10px; }
+        .login-field input { background: none; border: none; color: white; width: 100%; font-size: 0.95rem; outline: none; }
+        .login-field i { color: #06b6d4; }
+        .btn-submit { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--primary-gradient); color: white; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(6, 182, 212, 0.4); }
+        .login-footer { margin-top: 20px; font-size: 0.85rem; opacity: 0.7; }
+        .login-footer a { color: #06b6d4; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- CANVAS BACKGROUND -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav>
+        <div class="logo"><i class="fa-solid fa-compass"></i> Travel Explorer PRO</div>
+        <div class="nav-links">
+            <a href="#" onclick="showSection('home')">Home</a>
+            <a href="#" onclick="showSection('trending')">Trending</a>
+            <a href="#" onclick="showSection('states')">States</a>
+            <a href="#" onclick="showSection('top-visited')">Places</a>
+        </div>
+        <div class="nav-actions">
+            <button class="fav-nav" title="Favorites"><i class="fa-solid fa-heart"></i></button>
+            <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i></button>
+            <button class="btn-login" id="login-btn" onclick="handleLogin()">Login</button>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section id="hero">
+        <h1>Explore The World</h1>
+        <div class="subtitle"><span class="typing-text"></span></div>
+        <div class="search-container">
+            <input type="text" id="main-search" placeholder="Search by destination or state..." oninput="handleSearch()">
+            <button class="search-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <div id="search-dropdown" class="search-dropdown" style="display: none;"></div>
+        </div>
+
+        <div class="popular-tags">
+            <span>Popular:</span>
+            <button onclick="setSearch('Goa')">Goa</button>
+            <button onclick="setSearch('Kerala')">Kerala</button>
+            <button onclick="setSearch('Mumbai')">Mumbai</button>
+        </div>
+
+        <div class="hero-stats">
+            <div class="stat-item"><h3>500+</h3><p>Destinations</p></div>
+            <div class="stat-item"><h3>12k+</h3><p>Travelers</p></div>
+            <div class="stat-item"><h3>100%</h3><p>Verified</p></div>
+        </div>
+    </section>
+
+    <!-- TRENDING SLIDER -->
+    <section id="trending">
+        <div class="section-title">Trending Destinations</div>
+        <div class="slider-wrapper">
+            <div class="slider-track" id="trending-track">
+                <!-- JS Populated -->
+            </div>
+            <div class="slider-controls">
+                <button class="ctrl-btn" onclick="scrollSlider(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="ctrl-btn" onclick="scrollSlider(1)"><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATES GRID -->
+    <section id="states">
+        <div class="section-title">Explore by States</div>
+        <div class="states-grid" id="states-grid">
+            <!-- JS Populated -->
+        </div>
+    </section>
+
+    <!-- TOP VISITED PLACES -->
+    <section id="top-visited">
+        <div class="section-title">Top Rated Destinations</div>
+
+        <div class="category-filters">
+            <button class="cat-btn active" onclick="filterByCategory('All', this)">All</button>
+            <button class="cat-btn" onclick="filterByCategory('Trending', this)">Trending</button>
+            <button class="cat-btn" onclick="filterByCategory('Nature', this)">Nature</button>
+            <button class="cat-btn" onclick="filterByCategory('Adventure', this)">Adventure</button>
+            <button class="cat-btn" onclick="filterByCategory('History', this)">History</button>
+        </div>
+
+        <div class="places-grid" id="places-grid">
+            <!-- JS Populated -->
+        </div>
+    </section>
+
+    <!-- DETAIL MODAL -->
+    <div id="modal">
+        <div class="modal-content" id="modal-content">
+            <!-- JS Populated -->
+        </div>
+    </div>
+
+    <!-- SCROLL TO TOP -->
+    <button id="scroll-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-socials">
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#"><i class="fa-brands fa-pinterest"></i></a>
+        </div>
+        <p>&copy; 2026 Travel Explorer PRO. All rights reserved.</p>
+    </footer>
+
+
+    <!-- LOGIN MODAL -->
+    <div id="login-modal" class="login-overlay">
+        <div class="login-card">
+            <button class="close-login" onclick="closeLoginModal()">&times;</button>
+            <h2>Welcome Back</h2>
+            <p>Login with your credentials</p>
+            <div class="login-field">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" placeholder="Email Address">
+            </div>
+            <div class="login-field">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" placeholder="Password">
+            </div>
+            <button class="btn-submit" onclick="simulateLogin()">Login Now</button>
+            <div class="login-footer">
+                Don't have an account? <a href="#">Sign up</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATASET ---
+        const travelData = {
+    "Andhra Pradesh": {
+        "img": "images/andhra_pradesh.jpg",
+        "places": [
+            {
+                "name": "Tirupati Temple",
+                "rating": 4.5,
+                "info": "Tirupati Temple is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Araku Valley",
+                "rating": 4.6,
+                "info": "Araku Valley is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Visakhapatnam",
+                "rating": 4.7,
+                "info": "Visakhapatnam is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Amaravati",
+                "rating": 4.8,
+                "info": "Amaravati is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Lepakshi",
+                "rating": 4.9,
+                "info": "Lepakshi is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Anantapur",
+                "rating": 4.5,
+                "info": "Anantapur is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kurnool",
+                "rating": 4.6,
+                "info": "Kurnool is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Rajahmundry",
+                "rating": 4.7,
+                "info": "Rajahmundry is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Srikalahasti",
+                "rating": 4.8,
+                "info": "Srikalahasti is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Horsley Hills",
+                "rating": 4.9,
+                "info": "Horsley Hills is a famous tourist destination in Andhra Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Karnataka": {
+        "img": "images/karnataka.jpg",
+        "places": [
+            {
+                "name": "Mysore Palace",
+                "rating": 4.5,
+                "info": "Mysore Palace is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Hampi",
+                "rating": 4.6,
+                "info": "Hampi is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Coorg",
+                "rating": 4.7,
+                "info": "Coorg is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Bangalore",
+                "rating": 4.8,
+                "info": "Bangalore is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Gokarna",
+                "rating": 4.9,
+                "info": "Gokarna is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Badami",
+                "rating": 4.5,
+                "info": "Badami is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Chikmagalur",
+                "rating": 4.6,
+                "info": "Chikmagalur is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Udupi",
+                "rating": 4.7,
+                "info": "Udupi is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Jog Falls",
+                "rating": 4.8,
+                "info": "Jog Falls is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Belur",
+                "rating": 4.9,
+                "info": "Belur is a famous tourist destination in Karnataka, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Kerala": {
+        "img": "images/kerala.jpg",
+        "places": [
+            {
+                "name": "Munnar",
+                "rating": 4.5,
+                "info": "Munnar is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Alleppey",
+                "rating": 4.6,
+                "info": "Alleppey is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kochi",
+                "rating": 4.7,
+                "info": "Kochi is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Wayanad",
+                "rating": 4.8,
+                "info": "Wayanad is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kovalam",
+                "rating": 4.9,
+                "info": "Kovalam is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Thekkady",
+                "rating": 4.5,
+                "info": "Thekkady is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Varkala",
+                "rating": 4.6,
+                "info": "Varkala is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Thrissur",
+                "rating": 4.7,
+                "info": "Thrissur is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kollam",
+                "rating": 4.8,
+                "info": "Kollam is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Kumarakom",
+                "rating": 4.9,
+                "info": "Kumarakom is a famous tourist destination in Kerala, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Tamil Nadu": {
+        "img": "images/tamil_nadu.jpg",
+        "places": [
+            {
+                "name": "Ooty",
+                "rating": 4.5,
+                "info": "Ooty is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Kodaikanal",
+                "rating": 4.6,
+                "info": "Kodaikanal is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Chennai",
+                "rating": 4.7,
+                "info": "Chennai is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Madurai",
+                "rating": 4.8,
+                "info": "Madurai is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Rameswaram",
+                "rating": 4.9,
+                "info": "Rameswaram is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Mahabalipuram",
+                "rating": 4.5,
+                "info": "Mahabalipuram is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Coimbatore",
+                "rating": 4.6,
+                "info": "Coimbatore is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Kanyakumari",
+                "rating": 4.7,
+                "info": "Kanyakumari is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Yercaud",
+                "rating": 4.8,
+                "info": "Yercaud is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Thanjavur",
+                "rating": 4.9,
+                "info": "Thanjavur is a famous tourist destination in Tamil Nadu, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Telangana": {
+        "img": "images/telangana.jpg",
+        "places": [
+            {
+                "name": "Hyderabad",
+                "rating": 4.5,
+                "info": "Hyderabad is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Charminar",
+                "rating": 4.6,
+                "info": "Charminar is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Golconda",
+                "rating": 4.7,
+                "info": "Golconda is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Warangal",
+                "rating": 4.8,
+                "info": "Warangal is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Nizamabad",
+                "rating": 4.9,
+                "info": "Nizamabad is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Khammam",
+                "rating": 4.5,
+                "info": "Khammam is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Adilabad",
+                "rating": 4.6,
+                "info": "Adilabad is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Medak",
+                "rating": 4.7,
+                "info": "Medak is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Karimnagar",
+                "rating": 4.8,
+                "info": "Karimnagar is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Mahbubnagar",
+                "rating": 4.9,
+                "info": "Mahbubnagar is a famous tourist destination in Telangana, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Maharashtra": {
+        "img": "images/maharashtra.jpg",
+        "places": [
+            {
+                "name": "Mumbai",
+                "rating": 4.5,
+                "info": "Mumbai is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Pune",
+                "rating": 4.6,
+                "info": "Pune is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Ajanta Caves",
+                "rating": 4.7,
+                "info": "Ajanta Caves is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Ellora Caves",
+                "rating": 4.8,
+                "info": "Ellora Caves is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Lonavala",
+                "rating": 4.9,
+                "info": "Lonavala is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Mahabaleshwar",
+                "rating": 4.5,
+                "info": "Mahabaleshwar is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Nashik",
+                "rating": 4.6,
+                "info": "Nashik is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Shirdi",
+                "rating": 4.7,
+                "info": "Shirdi is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Alibaug",
+                "rating": 4.8,
+                "info": "Alibaug is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Kolhapur",
+                "rating": 4.9,
+                "info": "Kolhapur is a famous tourist destination in Maharashtra, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Goa": {
+        "img": "images/goa.jpg",
+        "places": [
+            {
+                "name": "Baga Beach",
+                "rating": 4.5,
+                "info": "Baga Beach is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Calangute",
+                "rating": 4.6,
+                "info": "Calangute is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Anjuna",
+                "rating": 4.7,
+                "info": "Anjuna is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Panaji",
+                "rating": 4.8,
+                "info": "Panaji is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Vasco",
+                "rating": 4.9,
+                "info": "Vasco is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Colva",
+                "rating": 4.5,
+                "info": "Colva is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Candolim",
+                "rating": 4.6,
+                "info": "Candolim is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Mapusa",
+                "rating": 4.7,
+                "info": "Mapusa is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Palolem",
+                "rating": 4.8,
+                "info": "Palolem is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Dona Paula",
+                "rating": 4.9,
+                "info": "Dona Paula is a famous tourist destination in Goa, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Gujarat": {
+        "img": "images/gujarat.jpg",
+        "places": [
+            {
+                "name": "Statue of Unity",
+                "rating": 4.5,
+                "info": "Statue of Unity is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Ahmedabad",
+                "rating": 4.6,
+                "info": "Ahmedabad is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kutch",
+                "rating": 4.7,
+                "info": "Kutch is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Somnath",
+                "rating": 4.8,
+                "info": "Somnath is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Dwarka",
+                "rating": 4.9,
+                "info": "Dwarka is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Vadodara",
+                "rating": 4.5,
+                "info": "Vadodara is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Gir Forest",
+                "rating": 4.6,
+                "info": "Gir Forest is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Bhuj",
+                "rating": 4.7,
+                "info": "Bhuj is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Rajkot",
+                "rating": 4.8,
+                "info": "Rajkot is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Junagadh",
+                "rating": 4.9,
+                "info": "Junagadh is a famous tourist destination in Gujarat, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Rajasthan": {
+        "img": "images/rajasthan.jpg",
+        "places": [
+            {
+                "name": "Jaipur",
+                "rating": 4.5,
+                "info": "Jaipur is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Udaipur",
+                "rating": 4.6,
+                "info": "Udaipur is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Jodhpur",
+                "rating": 4.7,
+                "info": "Jodhpur is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Jaisalmer",
+                "rating": 4.8,
+                "info": "Jaisalmer is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Pushkar",
+                "rating": 4.9,
+                "info": "Pushkar is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Ajmer",
+                "rating": 4.5,
+                "info": "Ajmer is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Bikaner",
+                "rating": 4.6,
+                "info": "Bikaner is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Chittorgarh",
+                "rating": 4.7,
+                "info": "Chittorgarh is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Mount Abu",
+                "rating": 4.8,
+                "info": "Mount Abu is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Alwar",
+                "rating": 4.9,
+                "info": "Alwar is a famous tourist destination in Rajasthan, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Uttar Pradesh": {
+        "img": "images/uttar_pradesh.jpg",
+        "places": [
+            {
+                "name": "Taj Mahal",
+                "rating": 4.5,
+                "info": "Taj Mahal is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Varanasi",
+                "rating": 4.6,
+                "info": "Varanasi is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Lucknow",
+                "rating": 4.7,
+                "info": "Lucknow is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Agra",
+                "rating": 4.8,
+                "info": "Agra is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Mathura",
+                "rating": 4.9,
+                "info": "Mathura is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Vrindavan",
+                "rating": 4.5,
+                "info": "Vrindavan is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Allahabad",
+                "rating": 4.6,
+                "info": "Allahabad is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Ayodhya",
+                "rating": 4.7,
+                "info": "Ayodhya is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kanpur",
+                "rating": 4.8,
+                "info": "Kanpur is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Jhansi",
+                "rating": 4.9,
+                "info": "Jhansi is a famous tourist destination in Uttar Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "West Bengal": {
+        "img": "images/west_bengal.jpg",
+        "places": [
+            {
+                "name": "Kolkata",
+                "rating": 4.5,
+                "info": "Kolkata is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Darjeeling",
+                "rating": 4.6,
+                "info": "Darjeeling is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Sundarbans",
+                "rating": 4.7,
+                "info": "Sundarbans is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Digha",
+                "rating": 4.8,
+                "info": "Digha is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kalimpong",
+                "rating": 4.9,
+                "info": "Kalimpong is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Shantiniketan",
+                "rating": 4.5,
+                "info": "Shantiniketan is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Howrah",
+                "rating": 4.6,
+                "info": "Howrah is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Siliguri",
+                "rating": 4.7,
+                "info": "Siliguri is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Murshidabad",
+                "rating": 4.8,
+                "info": "Murshidabad is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Bishnupur",
+                "rating": 4.9,
+                "info": "Bishnupur is a famous tourist destination in West Bengal, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Assam": {
+        "img": "images/assam.jpg",
+        "places": [
+            {
+                "name": "Kaziranga",
+                "rating": 4.5,
+                "info": "Kaziranga is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Guwahati",
+                "rating": 4.6,
+                "info": "Guwahati is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Majuli",
+                "rating": 4.7,
+                "info": "Majuli is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Tezpur",
+                "rating": 4.8,
+                "info": "Tezpur is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Dibrugarh",
+                "rating": 4.9,
+                "info": "Dibrugarh is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Jorhat",
+                "rating": 4.5,
+                "info": "Jorhat is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Silchar",
+                "rating": 4.6,
+                "info": "Silchar is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Haflong",
+                "rating": 4.7,
+                "info": "Haflong is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Barpeta",
+                "rating": 4.8,
+                "info": "Barpeta is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Nagaon",
+                "rating": 4.9,
+                "info": "Nagaon is a famous tourist destination in Assam, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Himachal Pradesh": {
+        "img": "images/himachal_pradesh.jpg",
+        "places": [
+            {
+                "name": "Manali",
+                "rating": 4.5,
+                "info": "Manali is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Shimla",
+                "rating": 4.6,
+                "info": "Shimla is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Dharamshala",
+                "rating": 4.7,
+                "info": "Dharamshala is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Kullu",
+                "rating": 4.8,
+                "info": "Kullu is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Spiti Valley",
+                "rating": 4.9,
+                "info": "Spiti Valley is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Kasol",
+                "rating": 4.5,
+                "info": "Kasol is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Dalhousie",
+                "rating": 4.6,
+                "info": "Dalhousie is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Chamba",
+                "rating": 4.7,
+                "info": "Chamba is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kasauli",
+                "rating": 4.8,
+                "info": "Kasauli is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Solan",
+                "rating": 4.9,
+                "info": "Solan is a famous tourist destination in Himachal Pradesh, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Uttarakhand": {
+        "img": "images/uttarakhand.jpg",
+        "places": [
+            {
+                "name": "Rishikesh",
+                "rating": 4.5,
+                "info": "Rishikesh is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Haridwar",
+                "rating": 4.6,
+                "info": "Haridwar is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Nainital",
+                "rating": 4.7,
+                "info": "Nainital is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Mussoorie",
+                "rating": 4.8,
+                "info": "Mussoorie is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Dehradun",
+                "rating": 4.9,
+                "info": "Dehradun is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Badrinath",
+                "rating": 4.5,
+                "info": "Badrinath is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Kedarnath",
+                "rating": 4.6,
+                "info": "Kedarnath is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Auli",
+                "rating": 4.7,
+                "info": "Auli is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Almora",
+                "rating": 4.8,
+                "info": "Almora is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Pithoragarh",
+                "rating": 4.9,
+                "info": "Pithoragarh is a famous tourist destination in Uttarakhand, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Punjab": {
+        "img": "images/punjab.jpg",
+        "places": [
+            {
+                "name": "Amritsar",
+                "rating": 4.5,
+                "info": "Amritsar is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Ludhiana",
+                "rating": 4.6,
+                "info": "Ludhiana is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Jalandhar",
+                "rating": 4.7,
+                "info": "Jalandhar is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Patiala",
+                "rating": 4.8,
+                "info": "Patiala is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Bathinda",
+                "rating": 4.9,
+                "info": "Bathinda is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Pathankot",
+                "rating": 4.5,
+                "info": "Pathankot is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Mohali",
+                "rating": 4.6,
+                "info": "Mohali is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Firozpur",
+                "rating": 4.7,
+                "info": "Firozpur is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Hoshiarpur",
+                "rating": 4.8,
+                "info": "Hoshiarpur is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Moga",
+                "rating": 4.9,
+                "info": "Moga is a famous tourist destination in Punjab, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Odisha": {
+        "img": "images/odisha.jpg",
+        "places": [
+            {
+                "name": "Puri",
+                "rating": 4.5,
+                "info": "Puri is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Bhubaneswar",
+                "rating": 4.6,
+                "info": "Bhubaneswar is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Konark",
+                "rating": 4.7,
+                "info": "Konark is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Chilika Lake",
+                "rating": 4.8,
+                "info": "Chilika Lake is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Cuttack",
+                "rating": 4.9,
+                "info": "Cuttack is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Sambalpur",
+                "rating": 4.5,
+                "info": "Sambalpur is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Rourkela",
+                "rating": 4.6,
+                "info": "Rourkela is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Balasore",
+                "rating": 4.7,
+                "info": "Balasore is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Baripada",
+                "rating": 4.8,
+                "info": "Baripada is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Gopalpur",
+                "rating": 4.9,
+                "info": "Gopalpur is a famous tourist destination in Odisha, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    },
+    "Sikkim": {
+        "img": "images/sikkim.jpg",
+        "places": [
+            {
+                "name": "Gangtok",
+                "rating": 4.5,
+                "info": "Gangtok is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "Trending"
+            },
+            {
+                "name": "Tsomgo Lake",
+                "rating": 4.6,
+                "info": "Tsomgo Lake is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Nathula Pass",
+                "rating": 4.7,
+                "info": "Nathula Pass is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Pelling",
+                "rating": 4.8,
+                "info": "Pelling is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Lachung",
+                "rating": 4.9,
+                "info": "Lachung is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Lachen",
+                "rating": 4.5,
+                "info": "Lachen is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Namchi",
+                "rating": 4.6,
+                "info": "Namchi is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Yuksom",
+                "rating": 4.7,
+                "info": "Yuksom is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "History"
+            },
+            {
+                "name": "Ravangla",
+                "rating": 4.8,
+                "info": "Ravangla is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "Nature"
+            },
+            {
+                "name": "Zuluk",
+                "rating": 4.9,
+                "info": "Zuluk is a famous tourist destination in Sikkim, known for its beauty, culture, and attractions.",
+                "type": "History"
+            }
+        ]
+    }
+};
+
+        // --- PRELOADER ANIMATION ---
+        window.addEventListener('load', () => {
+            const preloader = document.getElementById('preloader');
+            setTimeout(() => {
+                preloader.style.opacity = '0';
+                setTimeout(() => preloader.style.display = 'none', 500);
+            }, 800);
+        });
+
+        // --- THREE.JS PARTICLE BACKGROUND ---
+        const canvas = document.getElementById('bg-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true });
+
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const particlesCount = 800;
+        const positions = new Float32Array(particlesCount * 3);
+
+        for(let i=0; i < particlesCount * 3; i++) {
+            positions[i] = (Math.random() - 0.5) * 15;
+        }
+
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+        const material = new THREE.PointsMaterial({
+            size: 0.05,
+            color: '#06b6d4',
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const points = new THREE.Points(geometry, material);
+        scene.add(points);
+
+        camera.position.z = 5;
+
+        let targetX = 0, targetY = 0;
+        let currentX = 0, currentY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            targetX = (e.clientX / window.innerWidth) - 0.5;
+            targetY = (e.clientY / window.innerHeight) - 0.5;
+        });
+
+        let autoRotation = 0;
+        function animate() {
+            requestAnimationFrame(animate);
+            currentX += (targetX - currentX) * 0.05;
+            currentY += (targetY - currentY) * 0.05;
+            
+            autoRotation += 0.002; // smoother rotation speed
+            points.rotation.y = autoRotation + (currentX * 0.5);
+            points.rotation.x = -currentY * 0.5;
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- SECTION MANAGER (Routing) ---
+        function showSection(id) {
+            const sections = ['hero', 'trending', 'states', 'top-visited'];
+            sections.forEach(s => {
+                const el = document.getElementById(s);
+                if (!el) return;
+                
+                if (id === 'home') {
+                    el.style.display = 'block'; // Show all sections for Home dashboard
+                } else {
+                    el.style.display = (s === id) ? 'block' : 'none';
+                }
+            });
+            if(id !== 'home') window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setSearch(val) {
+            const input = document.getElementById('main-search');
+            if(input) {
+                input.value = val;
+                handleSearch();
+            }
+        }
+        // Run on load
+        showSection('home');
+        // Delay to allow full paint of DOM
+        setTimeout(() => { handleLogin(); }, 800);
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- TYPING EFFECT (INFINTIE CYCLE) ---
+        const textToType = [
+            "Discover places that ignite your soul.",
+            "Explore breathtaking hidden gems.",
+            "Plan your next premium escape."
+        ];
+        let phraseIndex = 0;
+        let charIndex = 0;
+        const typingElement = document.querySelector('.typing-text');
+
+        function type() {
+            if (!typingElement) return;
+            const currentText = textToType[phraseIndex];
+            
+            if (charIndex < currentText.length) {
+                typingElement.innerHTML = currentText.substring(0, charIndex + 1);
+                charIndex++;
+                setTimeout(type, 50); // fast type
+            } else {
+                // Pause at complete text and cycle to next phrase
+                setTimeout(() => {
+                    charIndex = 0;
+                    phraseIndex = (phraseIndex + 1) % textToType.length;
+                    type();
+                }, 2000);
+            }
+        }
+        setTimeout(type, 1500);
+
+        // --- THEME TOGGLE ---
+        let isDark = true;
+        function toggleTheme() {
+            isDark = !isDark;
+            document.body.classList.toggle('light-mode');
+            const btn = document.getElementById('theme-btn');
+            btn.innerHTML = isDark ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+            material.color.set(isDark ? '#06b6d4' : '#0284c7');
+        }
+
+        // --- POPULATE CONTENTS ---
+        const trendingTrack = document.getElementById('trending-track');
+        const statesGrid = document.getElementById('states-grid');
+        const placesGrid = document.getElementById('places-grid');
+
+        // Render Trending Slider
+        let trendingItems = [];
+        Object.keys(travelData).forEach(state => {
+            travelData[state].places.forEach(place => {
+                if(place.type === "Trending") {
+                    trendingItems.push({ name: place.name, state: state, rating: place.rating });
+                }
+            });
+        });
+
+        trendingTrack.innerHTML = trendingItems.map(p => `
+            <div class="slider-item" onclick="openModal('${p.name}', '${p.state}')">
+                <img src="D:/${p.name}.jpg" alt="${p.name}" onerror="this.onerror=null; this.src='https://source.unsplash.com/featured/500x350/?' + encodeURIComponent(p.name);">
+                <div class="card-overlay">
+                    <h3>${p.name}</h3>
+                    <div class="card-rating"><i class="fa-solid fa-star"></i> ${p.rating}</div>
+                    <div class="card-desc">${p.state}</div>
+                </div>
+            </div>
+        `).join('');
+
+        // Slider Scroll Control
+        function scrollSlider(direction) {
+            const width = trendingTrack.children[0].offsetWidth + 25;
+            trendingTrack.scrollBy({ left: direction * width, behavior: 'smooth' });
+        }
+
+        // Render States
+        statesGrid.innerHTML = Object.keys(travelData).map(state => `
+            <div class="state-card" onclick="filterByState('${state}')">
+                <span class="place-count">${travelData[state].places.length} Spots</span>
+                <div class="state-img-holder">
+                    <img src="D:/${state}.jpg" alt="${state}" onerror="this.onerror=null; this.src='https://source.unsplash.com/featured/500x350/?' + encodeURIComponent(state);">
+                </div>
+                <h3>${state}</h3>
+            </div>
+        `).join('');
+
+        // Render All Rated Places
+        let activeCategory = 'All';
+        function renderRatedPlaces(filterText = '', filterState = '') {
+            let allPlaces = [];
+            Object.keys(travelData).forEach(state => {
+                if(filterState && state !== filterState) return;
+                travelData[state].places.forEach(place => {
+                    if (activeCategory === 'All' || place.type === activeCategory) {
+                        allPlaces.push({ ...place, state: state });
+                    }
+                });
+            });
+
+            const filtered = allPlaces.filter(p => 
+                p.name.toLowerCase().includes(filterText.toLowerCase()) ||
+                p.state.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            placesGrid.innerHTML = filtered.map(p => `
+                <div class="place-card">
+                    <div class="place-img">
+                        <img src="D:/${p.name}.jpg" alt="${p.name}" onerror="this.onerror=null; this.src='https://source.unsplash.com/featured/500x350/?' + encodeURIComponent(p.name);">
+                        <button class="place-fav" onclick="toggleFav(this)"><i class="fa-solid fa-heart"></i></button>
+                    </div>
+                    <div class="place-content">
+                        <div class="place-header">
+                            <h4>${p.name}</h4>
+                        </div>
+                        <div class="place-loc"><i class="fa-solid fa-location-dot"></i> ${p.state}</div>
+                        <div class="place-rating">${Array(Math.floor(p.rating)).fill('<i class="fa-solid fa-star"></i>').join('')} <span style="color:gray">(${p.rating})</span></div>
+                        <button class="btn-view" onclick="openModal('${p.name}', '${p.state}')">View Details</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        renderRatedPlaces();
+
+        // Search Filter
+        function handleSearch() {
+            const input = document.getElementById('main-search').value;
+            const dropdown = document.getElementById('search-dropdown');
+            renderRatedPlaces(input);
+
+            if (!input.trim()) { dropdown.style.display = 'none'; return; }
+
+            let matches = [];
+            Object.keys(travelData).forEach(state => {
+                if (state.toLowerCase().includes(input.toLowerCase())) matches.push({ name: state, type: 'State' });
+                travelData[state].places.forEach(place => {
+                    if (place.name.toLowerCase().includes(input.toLowerCase())) matches.push({ name: place.name, state: state, type: 'Place' });
+                });
+            });
+
+            if (matches.length > 0) {
+                dropdown.style.display = 'block';
+                dropdown.innerHTML = matches.slice(0, 5).map(m => `
+                    <div class="search-dropdown-item" onclick="selectSearch('${m.name.replace(/'/g, "\\'")}', '${m.type}', '${(m.state || "").replace(/'/g, "\\'")}')">
+                        <span>${m.name}</span> <span class="item-type">${m.type}</span>
+                    </div>
+                `).join('');
+            } else {
+                dropdown.style.display = 'block';
+                dropdown.innerHTML = '<div style="padding:12px; text-align:center; opacity:0.6; font-size:0.9rem;">No results found</div>';
+            }
+        }
+
+        function selectSearch(name, type, state) {
+            document.getElementById('search-dropdown').style.display = 'none';
+            document.getElementById('main-search').value = name;
+            if (type === 'State') filterByState(name); else openModal(name, state);
+        }
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('search-dropdown');
+            if (dropdown && !document.querySelector('.search-container').contains(e.target)) dropdown.style.display = 'none';
+        });
+
+        function filterByState(state) {
+            document.getElementById('main-search').value = state;
+            renderRatedPlaces('', state);
+            // Switch view so results are visible!
+            showSection('top-visited');
+        }
+
+        function filterByCategory(cat, btn) {
+            activeCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            if(btn) btn.classList.add('active');
+            
+            // Re-render based on current search and category
+            const currentInput = document.getElementById('main-search').value;
+            renderRatedPlaces(currentInput);
+        }
+
+        // Favorite Toggle
+        function toggleFav(btn) {
+            btn.classList.toggle('fav-active');
+        }
+
+        // --- MODAL CONTROL ---
+        const modal = document.getElementById('modal');
+        const mContent = document.getElementById('modal-content');
+
+        function openModal(placeName, stateName) {
+            const place = travelData[stateName].places.find(p => p.name === placeName);
+            mContent.innerHTML = `
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+                <h2>${placeName}</h2>
+                <p class="place-loc"><i class="fa-solid fa-location-dot"></i> ${stateName}</p>
+                
+                <div class="modal-img">
+                    <img src="D:/${placeName}.jpg" alt="${placeName}" onerror="this.onerror=null; this.src='https://source.unsplash.com/featured/800x450/?' + encodeURIComponent(placeName);">
+                </div>
+
+                <p style="color: var(--text-color); opacity: 0.9; margin-bottom: 20px;">${place.info}</p>
+                
+                <h4>Suggested Packages / Budget</h4>
+                <div class="budget-grid">
+                    <div class="budget-card">
+                        <h5>🎒 Backpack</h5>
+                        <p style="color:var(--accent-color); font-weight:700;">₹3,000</p>
+                        <p style="font-size:0.75rem; opacity:0.7;">2 Days / 1 Night</p>
+                    </div>
+                    <div class="budget-card">
+                        <h5>🏨 Premium</h5>
+                        <p style="color:var(--accent-color); font-weight:700;">₹8,000</p>
+                        <p style="font-size:0.75rem; opacity:0.7;">3 Days / 2 Nights</p>
+                    </div>
+                    <div class="budget-card">
+                        <h5>👑 Luxury</h5>
+                        <p style="color:var(--accent-color); font-weight:700;">₹15,000</p>
+                        <p style="font-size:0.75rem; opacity:0.7;">Full Guided Tour</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; display:flex; gap: 15px;">
+                    <button class="btn-login" style="width:100%" onclick="window.open('https://maps.google.com/maps?q=${placeName}+${stateName}', '_blank')">Open Map</button>
+                </div>
+            `;
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.style.opacity = '1'; mContent.style.transform = 'scale(1)'; }, 10);
+        }
+
+        function closeModal() {
+            modal.style.opacity = '0'; mContent.style.transform = 'scale(0.9)';
+            setTimeout(() => modal.style.display = 'none', 300);
+        }
+
+        modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+
+        // Scroll to Top Visible handling
+        window.addEventListener('scroll', () => {
+            const btn = document.getElementById('scroll-btn');
+            btn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+        });
+
+        // --- LOGIN MODAL HANDLING ---
+        let isLoggedIn = false;
+
+        function handleLogin() {
+            const lModal = document.getElementById('login-modal');
+            const lCard = document.querySelector('.login-card');
+            
+            if(isLoggedIn) {
+                isLoggedIn = false;
+                document.getElementById('login-btn').innerText = 'Login';
+                return;
+            }
+            if(lModal && lCard) {
+                lModal.style.display = 'flex';
+                setTimeout(() => { lModal.style.opacity = '1'; lCard.style.transform = 'scale(1)'; }, 10);
+                lModal.onclick = (e) => { if(e.target === lModal) closeLoginModal(); };
+            }
+        }
+
+        function closeLoginModal() {
+            const lModal = document.getElementById('login-modal');
+            const lCard = document.querySelector('.login-card');
+            if(lModal && lCard) {
+                lModal.style.opacity = '0'; lCard.style.transform = 'scale(0.9)';
+                setTimeout(() => lModal.style.display = 'none', 300);
+            }
+        }
+
+        function simulateLogin() {
+            isLoggedIn = true;
+            document.getElementById('login-btn').innerText = 'Logout';
+            closeLoginModal();
+            alert("Login Successful! Welcome to Travel Explorer PRO.");
+        }
+        
+        
+
+    </script>
+
+</body>
+</html>
